@@ -34,9 +34,16 @@ def calculate_total_latency(exceptions: pl.DataFrame) -> float:
     return _avg_days_between(exceptions, "signal_date", "resolution_date")
 
 
-def calculate_sla_compliance(exceptions: pl.DataFrame, sla_days: Optional[int] = None) -> float:
+def calculate_sla_compliance(exceptions: pl.DataFrame, sla_days: Optional[int] = None, config: dict | None = None) -> float:
     if "resolution_date" not in exceptions.columns or "created_date" not in exceptions.columns:
         return 0.0
+    if config:
+        target_hours = (config.get("targets", {}) or {}).get("target_execution_latency_hours")
+        if target_hours is not None:
+            try:
+                sla_days = float(target_hours) / 24
+            except (TypeError, ValueError):
+                pass
     sla_days = sla_days or DEFAULT_SLA_DAYS
     resolved = exceptions.filter(pl.col("resolution_date").is_not_null())
     if resolved.is_empty():

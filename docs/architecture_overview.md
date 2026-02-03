@@ -1,52 +1,63 @@
 # Forecast Dashboard - Architecture Overview
 
-## System Architecture
+## 📐 System Visualizations
 
+### High-Level Architecture
+```mermaid
+graph TD
+    User((User Browser))
+    
+    subgraph "Presentation Layer (Flask/Jinja)"
+        UI[Dashboards: Fit, Speed, Trans, Govern]
+        Setup[Setup & Config Pages]
+    end
+    
+    subgraph "Application Logic"
+        App[app.py Routes]
+        Analytics[Analytics Modules: fit, impact, speed]
+        Utils[Utils: data_loader, validator, config]
+    end
+    
+    subgraph "Data Layer (Local-First)"
+        Polars[(In-Memory Polars DataFrames)]
+        Storage[Local Files: CSV/Excel]
+    end
+    
+    User <-->|HTTP/JSON| UI
+    User <-->|HTTP/JSON| Setup
+    UI <--> App
+    Setup <--> App
+    App <--> Analytics
+    App <--> Utils
+    Analytics <--> Polars
+    Utils <--> Polars
+    Polars <--> Storage
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         User Browser                                 │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐ │
-│  │    Setup    │  │ Fit/Impact  │  │    Speed    │  │ Transition  │ │
-│  │    Page     │  │  Dashboard  │  │  Dashboard  │  │  Dashboard  │ │
-│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘ │
-└────────────────────────────┬────────────────────────────────────────┘
-                             │ HTTP (localhost:5003)
-                             ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                        Flask Application                             │
-│  ┌────────────────────────────────────────────────────────────────┐ │
-│  │                         app.py                                  │ │
-│  │   Routes: /, /setup, /fit-impact, /speed, /transition, /govern │ │
-│  │   Filters: segment, category, region, horizon                   │ │
-│  │   Exports: CSV, JSON                                            │ │
-│  └────────────────────────────────────────────────────────────────┘ │
-│                              │                                       │
-│         ┌────────────────────┴────────────────────┐                 │
-│         ▼                                          ▼                 │
-│  ┌──────────────────┐                    ┌──────────────────┐       │
-│  │    Analytics     │                    │     Utilities    │       │
-│  │   fit_metrics    │                    │   data_loader    │       │
-│  │ impact_calculator│                    │  data_validator  │       │
-│  │  speed_metrics   │                    │     helpers      │       │
-│  │transition_metrics│                    │     config       │       │
-│  │  segmentation    │                    │                  │       │
-│  └────────┬─────────┘                    └────────┬─────────┘       │
-│           │                                       │                  │
-│           └───────────────────┬───────────────────┘                  │
-│                               ▼                                      │
-│                    ┌──────────────────┐                              │
-│                    │   Polars DataFrames                             │
-│                    │   (In-Memory Data Store)                        │
-│                    └─────────┬────────┘                              │
-└──────────────────────────────┼──────────────────────────────────────┘
-                               │
-              ┌────────────────┴────────────────┐
-              ▼                                  ▼
-    ┌──────────────────┐              ┌──────────────────┐
-    │  data/synth/     │              │  User Uploads    │
-    │  (Synthetic CSV) │              │  (CSV/Excel)     │
-    └──────────────────┘              └──────────────────┘
+
+### Data Ingestion Workflow
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant App as Flask App
+    participant L as Data Loader
+    participant V as Data Validator
+    participant P as Polars Store
+
+    U->>App: Upload Workbook/CSV
+    App->>L: parse_files()
+    L->>V: validate_schema(data)
+    alt is valid
+        V-->>P: write_to_store()
+        App->>U: Success Message
+    else is invalid
+        V-->>App: validation_errors
+        App->>U: Error Report
+    end
 ```
+
+---
+
+## 🏗️ System Architecture (ASCII)
 
 ---
 

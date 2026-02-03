@@ -1,0 +1,40 @@
+{
+  "evaluation": {
+    "eval_start_week": "date",
+    "eval_end_week": "date",
+    "selected_horizon_weeks": "int",
+    "include_channels": "string",
+    "include_markets": "string",
+    "currency": "string"
+  },
+  "targets": {
+    "target_wape": "float",
+    "target_bias_abs": "float",
+    "target_cov": "float",
+    "target_signal_latency_hours": "float",
+    "target_decision_latency_hours": "float",
+    "target_execution_latency_hours": "float",
+    "target_sla_met_pct": "float",
+    "target_leadtime_fit_pct": "float"
+  },
+  "impact": {
+    "carrying_cost_pct_week": "float",
+    "markdown_cost_pct": "float",
+    "lost_margin_multiplier": "float",
+    "expedite_premium_pct": "float",
+    "service_lost_sales_factor": "float",
+    "impact_threshold_pct_revenue": "float"
+  },
+  "segmentation": {
+    "a_rank_max": "int",
+    "b_rank_max": "int",
+    "x_cov_max": "float",
+    "y_cov_max": "float"
+  },
+  "weights": {
+    "performance": "float",
+    "financial_impact": "float",
+    "speed": "float",
+    "capability_fit": "float"
+  }
+}

@@ -43,22 +43,22 @@
 
 <div class="card-grid">
   <div class="card">
-    <h3>Signal Latency</h3>
+    <h3>Signal Latency <span class="tooltip-icon" data-tooltip="Days from demand signal to exception creation.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.signal_latency }}</div>
     <div class="kpi-note">Days to exception</div>
   </div>
   <div class="card">
-    <h3>Decision Latency</h3>
+    <h3>Decision Latency <span class="tooltip-icon" data-tooltip="Days from exception to decision.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.decision_latency }}</div>
     <div class="kpi-note">Days to decision</div>
   </div>
   <div class="card">
-    <h3>Execution Latency</h3>
+    <h3>Execution Latency <span class="tooltip-icon" data-tooltip="Days from decision to resolution.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.execution_latency }}</div>
     <div class="kpi-note">Days to resolve</div>
   </div>
   <div class="card">
-    <h3>SLA Compliance</h3>
+    <h3>SLA Compliance <span class="tooltip-icon" data-tooltip="% of exceptions resolved within target time.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.sla_compliance }}</div>
     <div class="kpi-note">Resolved within SLA</div>
   </div>
@@ -80,6 +80,9 @@
   <div class="chart-card">
     <h3>CoV vs WAPE</h3>
     <canvas id="chart-cov" height="180"></canvas>
+    {% if chart_data.cov is not defined %}
+      <div class="empty-state">No CoV/WAPE data available.</div>
+    {% endif %}
   </div>
 </div>
 
@@ -88,12 +91,12 @@
   <table class="table">
     <thead>
       <tr>
-        <th>Date</th>
-        <th>SKU</th>
-        <th>Type</th>
-        <th>Status</th>
-        <th>Owner</th>
-        <th>Resolution Time</th>
+        <th data-sort>Date</th>
+        <th data-sort>SKU</th>
+        <th data-sort>Type</th>
+        <th data-sort>Status</th>
+        <th data-sort>Owner</th>
+        <th data-sort>Resolution Time</th>
       </tr>
     </thead>
     <tbody>
@@ -109,6 +112,9 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if not queue_rows %}
+    <div class="empty-state">No exceptions for the selected filters.</div>
+  {% endif %}
 </div>
 {% endblock %}
 
@@ -126,7 +132,7 @@
           backgroundColor: ['#3A86FF', '#00C2A8', '#FF7A00']
         }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Days' } } } }
     });
   }
   if (chartData.exceptions) {
@@ -142,7 +148,7 @@
           tension: 0.3
         }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Exceptions' } } } }
     });
   }
   if (chartData.roi) {
@@ -155,7 +161,7 @@
           backgroundColor: '#A100FF'
         }]
       },
-      options: { responsive: true, scales: { x: { title: { display: true, text: 'Days to Resolve' } }, y: { title: { display: true, text: 'Impact Value' } } } }
+      options: { responsive: true, scales: { x: { title: { display: true, text: 'Days to Resolve' } }, y: { title: { display: true, text: 'Impact Value' } } }, plugins: { legend: { position: 'top' } } }
     });
   }
   if (chartData.cov) {
@@ -168,7 +174,7 @@
           backgroundColor: '#00C2A8'
         }]
       },
-      options: { responsive: true, scales: { x: { title: { display: true, text: 'CoV' } }, y: { title: { display: true, text: 'WAPE' } } } }
+      options: { responsive: true, scales: { x: { title: { display: true, text: 'CoV' } }, y: { title: { display: true, text: 'WAPE' } } }, plugins: { legend: { position: 'top' } } }
     });
   }
 </script>

@@ -3,11 +3,53 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">About</h1>
-    <p class="page-subtitle">Forecast Fit & Impact Dashboard reference.</p>
   </div>
 </div>
+
 <div class="card">
   <h3>Purpose</h3>
-  <p class="page-subtitle">This application provides a reusable analytics layer for forecast accuracy, financial impact, and execution speed.</p>
+  <p class="page-subtitle">
+    This app helps supply chain teams see how good their forecasts are, what that accuracy means in dollars,
+    and how fast the organization reacts when demand changes.
+  </p>
+</div>
+
+<div class="content-grid" style="margin-top: 16px;">
+  <div class="card">
+    <h3>Forecast Fit</h3>
+    <p class="page-subtitle">
+      Compares the forecast to what actually happened. It highlights error, bias (over vs under), and where the
+      biggest misses occur.
+    </p>
+  </div>
+  <div class="card">
+    <h3>Financial Impact</h3>
+    <p class="page-subtitle">
+      Turns forecast errors into money. Over-forecasting drives excess inventory and markdowns. Under-forecasting
+      drives lost sales, expediting, and service risk.
+    </p>
+  </div>
+  <div class="card">
+    <h3>Speed & S&OE</h3>
+    <p class="page-subtitle">
+      Measures how quickly signals become decisions and actions. It shows latency, SLA performance, and where
+      exceptions are getting stuck.
+    </p>
+  </div>
+  <div class="card">
+    <h3>Transition</h3>
+    <p class="page-subtitle">
+      Tracks sourcing and lead-time changes. It shows how transitions impact service
+      and inventory.
+    </p>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>How to Use It</h3>
+  <p class="page-subtitle">
+    1) Load your data or use synthetic data. 2) Set assumptions and targets in the Config page. 3) Review the
+    dashboards and compare scenarios side-by-side to see trade-offs.
+  </p>
 </div>
 {% endblock %}

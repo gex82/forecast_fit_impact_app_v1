@@ -120,7 +120,7 @@ def build_actuals(dim_product: pd.DataFrame, dim_location: pd.DataFrame, dates: 
 
 
 def build_forecasts(actuals: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
-    horizons = [1, 4, 8, 12]
+    horizons = [1, 2, 4, 8]
     sources = ["statistical", "consensus", "final"]
     rows = []
     for horizon in horizons:

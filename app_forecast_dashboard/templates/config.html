@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Configuration</h1>
+    <p class="page-subtitle">Manage core assumptions, targets, and segmentation thresholds.</p>
+  </div>
+</div>
+
+{% if message %}
+  <div class="notice">{{ message }}</div>
+{% endif %}
+{% if errors %}
+  <div class="notice" style="border-color: var(--error); background: rgba(255, 51, 102, 0.1);">
+    <ul>
+      {% for error in errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  <div style="display:flex; gap:12px; margin-bottom:16px;">
+    <button class="button" name="action" value="save" type="submit">Save</button>
+    <button class="button secondary" name="action" value="reset" type="submit">Load Defaults</button>
+    <div class="filter">
+      <input type="file" name="config_file" />
+    </div>
+    <button class="button secondary" name="action" value="upload" type="submit">Upload Config</button>
+  </div>
+
+  <details open class="card" style="margin-bottom: 16px;">
+    <summary><strong>Evaluation Controls</strong></summary>
+    <div class="filters" style="margin-top: 12px;">
+      <div class="filter">Start Week <input type="date" name="evaluation.eval_start_week" value="{{ config.evaluation.eval_start_week }}" /></div>
+      <div class="filter">End Week <input type="date" name="evaluation.eval_end_week" value="{{ config.evaluation.eval_end_week }}" /></div>
+      <div class="filter">Horizon (wks) <input type="number" name="evaluation.selected_horizon_weeks" value="{{ config.evaluation.selected_horizon_weeks }}" /></div>
+      <div class="filter">Channels <input type="text" name="evaluation.include_channels" value="{{ config.evaluation.include_channels }}" /></div>
+      <div class="filter">Markets <input type="text" name="evaluation.include_markets" value="{{ config.evaluation.include_markets }}" /></div>
+      <div class="filter">Currency <input type="text" name="evaluation.currency" value="{{ config.evaluation.currency }}" /></div>
+    </div>
+  </details>
+
+  <details class="card" style="margin-bottom: 16px;">
+    <summary><strong>Performance Targets</strong></summary>
+    <div class="filters" style="margin-top: 12px;">
+      <div class="filter">Target WAPE <input type="number" step="0.01" name="targets.target_wape" value="{{ config.targets.target_wape }}" /></div>
+      <div class="filter">Target Bias Abs <input type="number" step="0.01" name="targets.target_bias_abs" value="{{ config.targets.target_bias_abs }}" /></div>
+      <div class="filter">Target CoV <input type="number" step="0.01" name="targets.target_cov" value="{{ config.targets.target_cov }}" /></div>
+      <div class="filter">Signal Latency (hrs) <input type="number" step="1" name="targets.target_signal_latency_hours" value="{{ config.targets.target_signal_latency_hours }}" /></div>
+      <div class="filter">Decision Latency (hrs) <input type="number" step="1" name="targets.target_decision_latency_hours" value="{{ config.targets.target_decision_latency_hours }}" /></div>
+      <div class="filter">Execution Latency (hrs) <input type="number" step="1" name="targets.target_execution_latency_hours" value="{{ config.targets.target_execution_latency_hours }}" /></div>
+      <div class="filter">Target SLA % <input type="number" step="0.01" name="targets.target_sla_met_pct" value="{{ config.targets.target_sla_met_pct }}" /></div>
+      <div class="filter">Lead Time Fit % <input type="number" step="0.01" name="targets.target_leadtime_fit_pct" value="{{ config.targets.target_leadtime_fit_pct }}" /></div>
+    </div>
+  </details>
+
+  <details class="card" style="margin-bottom: 16px;">
+    <summary><strong>Impact Model Assumptions</strong></summary>
+    <div class="filters" style="margin-top: 12px;">
+      <div class="filter">Carry Cost / wk <input type="number" step="0.001" name="impact.carrying_cost_pct_week" value="{{ config.impact.carrying_cost_pct_week }}" /></div>
+      <div class="filter">Markdown Cost % <input type="number" step="0.01" name="impact.markdown_cost_pct" value="{{ config.impact.markdown_cost_pct }}" /></div>
+      <div class="filter">Lost Margin Mult <input type="number" step="0.01" name="impact.lost_margin_multiplier" value="{{ config.impact.lost_margin_multiplier }}" /></div>
+      <div class="filter">Expedite Premium % <input type="number" step="0.01" name="impact.expedite_premium_pct" value="{{ config.impact.expedite_premium_pct }}" /></div>
+      <div class="filter">Lost-Sales Factor % <input type="number" step="0.01" name="impact.service_lost_sales_factor" value="{{ config.impact.service_lost_sales_factor }}" /></div>
+      <div class="filter">Impact Threshold % <input type="number" step="0.01" name="impact.impact_threshold_pct_revenue" value="{{ config.impact.impact_threshold_pct_revenue }}" /></div>
+    </div>
+  </details>
+
+  <details class="card" style="margin-bottom: 16px;">
+    <summary><strong>Segmentation Thresholds</strong></summary>
+    <div class="filters" style="margin-top: 12px;">
+      <div class="filter">A Rank Max <input type="number" step="1" name="segmentation.a_rank_max" value="{{ config.segmentation.a_rank_max }}" /></div>
+      <div class="filter">B Rank Max <input type="number" step="1" name="segmentation.b_rank_max" value="{{ config.segmentation.b_rank_max }}" /></div>
+      <div class="filter">X CoV Max <input type="number" step="0.01" name="segmentation.x_cov_max" value="{{ config.segmentation.x_cov_max }}" /></div>
+      <div class="filter">Y CoV Max <input type="number" step="0.01" name="segmentation.y_cov_max" value="{{ config.segmentation.y_cov_max }}" /></div>
+    </div>
+  </details>
+
+  <details class="card" style="margin-bottom: 16px;">
+    <summary><strong>Score Weights (Sum to 1.0)</strong></summary>
+    <div class="filters" style="margin-top: 12px;">
+      <div class="filter">Performance <input type="number" step="0.01" name="weights.performance" value="{{ config.weights.performance }}" /></div>
+      <div class="filter">Financial Impact <input type="number" step="0.01" name="weights.financial_impact" value="{{ config.weights.financial_impact }}" /></div>
+      <div class="filter">Speed <input type="number" step="0.01" name="weights.speed" value="{{ config.weights.speed }}" /></div>
+      <div class="filter">Capability/Fit <input type="number" step="0.01" name="weights.capability_fit" value="{{ config.weights.capability_fit }}" /></div>
+    </div>
+  </details>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <h3>Save as Scenario</h3>
+    <div class="filters">
+      <div class="filter">Scenario Name <input type="text" name="scenario_name" /></div>
+      <div class="filter">Description <input type="text" name="scenario_description" /></div>
+    </div>
+  </div>
+</form>
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Scenario Library</h3>
+  <table class="table" id="scenario-table">
+    <thead>
+      <tr><th data-sort>Name</th><th data-sort>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for scenario in scenarios %}
+      <tr>
+        <td>{{ scenario.name }}</td>
+        <td>{{ scenario.status }}</td>
+        <td>
+          <form method="post" style="display:inline;">
+            <input type="hidden" name="scenario_id" value="{{ scenario.id }}" />
+            <button class="button secondary" name="load_scenario" value="1" type="submit">Load</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

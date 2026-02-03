@@ -52,22 +52,22 @@
 
 <div class="card-grid">
   <div class="card">
-    <h3>WAPE</h3>
+    <h3>WAPE <span class="tooltip-icon" data-tooltip="Weighted Absolute Percentage Error. Lower is better.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.wape }}</div>
     <div class="kpi-note">Weighted absolute % error</div>
   </div>
   <div class="card">
-    <h3>Bias</h3>
+    <h3>Bias <span class="tooltip-icon" data-tooltip="Positive = over-forecast. Negative = under-forecast.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.bias }}</div>
     <div class="kpi-note">Positive = over-forecast</div>
   </div>
   <div class="card">
-    <h3>Impact Cost</h3>
+    <h3>Impact Cost <span class="tooltip-icon" data-tooltip="Financial exposure from forecast errors.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.impact_cost }}</div>
     <div class="kpi-note">Over + under forecast</div>
   </div>
   <div class="card">
-    <h3>Value Potential</h3>
+    <h3>Value Potential <span class="tooltip-icon" data-tooltip="Opportunity if target accuracy achieved.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.value_potential }}</div>
     <div class="kpi-note">Opportunity vs target</div>
   </div>
@@ -97,11 +97,11 @@
   <table class="table">
     <thead>
       <tr>
-        <th>SKU</th>
-        <th>Region</th>
-        <th>Actual Qty</th>
-        <th>Forecast Qty</th>
-        <th>Abs Error</th>
+        <th data-sort>SKU</th>
+        <th data-sort>Region</th>
+        <th data-sort>Actual Qty</th>
+        <th data-sort>Forecast Qty</th>
+        <th data-sort>Abs Error</th>
       </tr>
     </thead>
     <tbody>
@@ -116,6 +116,9 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if not top_rows %}
+    <div class="empty-state">No data to display for the current filters.</div>
+  {% endif %}
 </div>
 {% endblock %}
 
@@ -144,7 +147,7 @@
           }
         ]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Units' } } } }
     });
   }
   if (chartData.error_category) {
@@ -158,7 +161,7 @@
           backgroundColor: '#FFB800'
         }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'WAPE' } } } }
     });
   }
   if (chartData.impact_category) {
@@ -172,7 +175,7 @@
           backgroundColor: '#FF7A00'
         }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Cost ($)' } } } }
     });
   }
   if (chartData.fva) {
@@ -186,7 +189,7 @@
           backgroundColor: '#3A86FF'
         }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'FVA' } } } }
     });
   }
 </script>

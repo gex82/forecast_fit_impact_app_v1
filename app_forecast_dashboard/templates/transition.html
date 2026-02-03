@@ -43,22 +43,22 @@
 
 <div class="card-grid">
   <div class="card">
-    <h3>China Dependence</h3>
+    <h3>China Dependence <span class="tooltip-icon" data-tooltip="Share of SKUs sourced from China.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.china_dependence }}</div>
     <div class="kpi-note">Share of SKUs</div>
   </div>
   <div class="card">
-    <h3>Lead Time Reduction</h3>
+    <h3>Lead Time Reduction <span class="tooltip-icon" data-tooltip="Average days saved post-transition.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.lead_time_reduction }}</div>
     <div class="kpi-note">Days saved</div>
   </div>
   <div class="card">
-    <h3>Transition Cost</h3>
+    <h3>Transition Cost <span class="tooltip-icon" data-tooltip="One-time transition investment.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.transition_cost }}</div>
     <div class="kpi-note">One-time investment</div>
   </div>
   <div class="card">
-    <h3>Service Improvement</h3>
+    <h3>Service Improvement <span class="tooltip-icon" data-tooltip="Expected service level uplift.">ⓘ</span></h3>
     <div class="kpi">{{ metrics.service_improvement }}</div>
     <div class="kpi-note">Post vs pre</div>
   </div>
@@ -93,7 +93,7 @@
           { label: 'Post', data: chartData.leadtime.post, backgroundColor: '#00C2A8' }
         ]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Days' } } } }
     });
   }
   if (chartData.status) {
@@ -103,7 +103,7 @@
         labels: chartData.status.labels,
         datasets: [{ data: chartData.status.values, backgroundColor: ['#3A86FF', '#FF7A00', '#00C2A8'] }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } } }
     });
   }
   if (chartData.value) {
@@ -113,7 +113,7 @@
         labels: chartData.value.labels,
         datasets: [{ label: 'Value', data: chartData.value.values, backgroundColor: '#A100FF' }]
       },
-      options: { responsive: true }
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { title: { display: true, text: 'Value ($)' } } } }
     });
   }
 </script>

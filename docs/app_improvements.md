@@ -6,6 +6,152 @@ This document outlines issues identified during app review and the improvements 
 
 ---
 
+## 🔴🔴 CRITICAL MISSING: Core Setup Configuration Panel
+
+### Discovery from Excel Workbook
+
+The `P1_CORE_SETUP` sheet in the master Excel workbook contains **critical configuration parameters** that drive ALL calculations across all dashboards. **This is currently NOT implemented in the app.**
+
+Without this, the app uses hardcoded defaults that users cannot modify, making scenario analysis and what-if modeling impossible.
+
+### Parameters Found in P1_CORE_SETUP
+
+#### 1. Evaluation Controls
+| Parameter | Example Value | Purpose |
+|-----------|---------------|---------|
+| Eval Start Week | 2025-07-07 | Start of analysis window |
+| Eval End Week | 2025-09-22 | End of analysis window |
+| Selected Horizon (wks) | 2 | Forecast horizon for calculations |
+| Include Channels | ALL | Channel filter |
+| Include Markets | ALL | Market filter |
+| Currency | USD | Display currency |
+
+#### 2. Performance Targets
+| Parameter | Example Value | Purpose |
+|-----------|---------------|---------|
+| Target WAPE (Units) | 22% | Accuracy target |
+| Target Bias Abs | 8% | Bias threshold |
+| Target Volatility CoV | 0.55 | Demand variability target |
+| Target Signal Latency (hrs) | 24 | Speed target |
+| Target Decision Latency (hrs) | 24 | Speed target |
+| Target Execution Latency (hrs) | 72 | Speed target |
+| Target SLA Met % | 85% | Compliance target |
+| Target LeadTime Fit % | 80% | Transition target |
+
+#### 3. Impact Model Assumptions
+| Parameter | Example Value | Purpose |
+|-----------|---------------|---------|
+| Carrying Cost / week (% of unit cost) | 0.6% | Inventory holding cost |
+| Markdown Cost (% of price for excess) | 20% | Excess inventory cost |
+| Lost Margin Multiplier (stockout) | 1.0 | Stockout penalty |
+| Expedite Premium (% of unit cost) | 35% | Expedite cost |
+| Service Lost-Sales Factor | 60% | Lost sales due to stockout |
+| Impact Threshold (% of revenue) | 3% | Alert threshold |
+
+#### 4. Segmentation Thresholds (ABC/XYZ)
+| Parameter | Example Value | Purpose |
+|-----------|---------------|---------|
+| A Rank Max (top N SKUs) | 3 | Top tier count |
+| B Rank Max (next N SKUs) | 6 | Middle tier count |
+| X CoV Max | 0.3 | Low variability threshold |
+| Y CoV Max | 0.7 | Medium variability threshold |
+
+#### 5. Score Weights (for Scorecard)
+| Parameter | Example Value | Purpose |
+|-----------|---------------|---------|
+| Weight: Performance | 40% | Accuracy contribution |
+| Weight: Financial Impact | 30% | Impact contribution |
+| Weight: Speed (S&OE) | 20% | Speed contribution |
+| Weight: Capability / Fit | 10% | Checklist contribution |
+
+### Required Implementation
+
+#### Option A: Core Setup Page (Recommended)
+Create a dedicated **Setup > Configuration** tab with:
+
+1. **Parameter Groups** - Collapsible sections for each category
+2. **Editable Fields** - Input controls for each parameter
+3. **Validation** - Ensure weights sum to 100%, dates are valid, etc.
+4. **Save as Scenario** - Save current config as a named scenario
+5. **Load Defaults** - Reset to baseline values
+6. **Upload Config** - Import from CSV/JSON matching Excel format
+
+**UI Mockup**:
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Setup > Configuration                        [Save] [Reset] │
+├─────────────────────────────────────────────────────────────┤
+│ ▼ Evaluation Controls                                        │
+│   Eval Start Week: [2025-07-07] Eval End Week: [2025-09-22] │
+│   Horizon: [2 weeks ▼]  Currency: [USD ▼]                   │
+│   Channels: [ALL ▼]     Markets: [ALL ▼]                    │
+├─────────────────────────────────────────────────────────────┤
+│ ▼ Performance Targets                                        │
+│   Target WAPE: [22]%    Target Bias: [8]%                   │
+│   Target CoV: [0.55]    Target SLA: [85]%                   │
+├─────────────────────────────────────────────────────────────┤
+│ ▼ Impact Model Assumptions                                   │
+│   Carrying Cost/wk: [0.6]%  Markdown: [20]%                 │
+│   Lost Margin Mult: [1.0]   Expedite Premium: [35]%         │
+│   Lost-Sales Factor: [60]%  Impact Threshold: [3]%          │
+├─────────────────────────────────────────────────────────────┤
+│ ▼ Segmentation Thresholds                                    │
+│   A Rank Max: [3]  B Rank Max: [6]                          │
+│   X CoV Max: [0.3]  Y CoV Max: [0.7]                        │
+├─────────────────────────────────────────────────────────────┤
+│ ▼ Score Weights (must sum to 100%)                          │
+│   Performance: [40]%  Impact: [30]%                         │
+│   Speed: [20]%        Fit: [10]%     Total: 100% ✓          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+#### Option B: Upload Core Setup Table
+Allow users to upload `CORE_SETUP.csv` matching the Excel format:
+```csv
+Parameter,Value
+eval_start_week,2025-07-07
+eval_end_week,2025-09-22
+target_wape,0.22
+carrying_cost_pct,0.006
+...
+```
+
+### Integration with Scenario Library
+
+When user saves configuration:
+1. **Create New Scenario** - Prompt for name and description
+2. **Store Parameters** - Save to `data/scenarios/{scenario_id}.json`
+3. **Link to Dashboards** - All analytics modules read active scenario config
+4. **Compare Scenarios** - Show side-by-side metrics with different configs
+
+### New Files Required
+
+| File | Purpose |
+|------|---------|
+| `src/utils/config_manager.py` | Load/save configuration parameters |
+| `templates/config.html` | Configuration UI page |
+| `data/config/default.json` | Default parameter values |
+| `data/config/schema.json` | Validation schema |
+
+### Impact on Existing Analytics
+
+All analytics modules must be updated to accept config parameters:
+
+```python
+# Before (hardcoded)
+def calculate_wape(actuals, forecasts):
+    return abs_error / actual_total
+
+# After (configurable)
+def calculate_wape(actuals, forecasts, config: dict):
+    target = config.get('target_wape', 0.22)
+    wape = abs_error / actual_total
+    status = 'good' if wape <= target else 'alert'
+    return {'wape': wape, 'target': target, 'status': status}
+```
+
+---
+
 ## 🔴 Critical Issues
 
 ### 1. Dropdown Menus: White-on-White Text
@@ -214,13 +360,26 @@ options: {
 
 ## 📋 Implementation Tasks
 
-### Phase 1: Critical Fixes (Day 1)
-- [ ] Fix dropdown CSS styling
+### Phase 0: Core Setup Configuration (Days 1-2) ⭐ NEW
+- [ ] Create `src/utils/config_manager.py` with parameter schema
+- [ ] Create `data/config/default.json` with baseline values from Excel
+- [ ] Create `templates/config.html` configuration UI page
+- [ ] Add configuration route in `app.py`
+- [ ] Add collapsible sections for each parameter group
+- [ ] Implement validation (weights sum to 100%, valid dates, etc.)
+- [ ] Add "Save as Scenario" functionality
+- [ ] Add "Load Defaults" reset button
+- [ ] Add "Upload Config" CSV/JSON import
+- [ ] Update all analytics modules to accept config dict
+- [ ] Add active config indicator in navbar
+
+### Phase 1: Critical UI Fixes (Day 3)
+- [ ] Fix dropdown CSS styling (white-on-white issue)
 - [ ] Add currency symbols to Impact Cost, Value Potential
 - [ ] Add percent symbols to WAPE, Bias, SLA
 - [ ] Add "days" suffix to latency metrics
 
-### Phase 2: Governance Functionality (Days 2-3)
+### Phase 2: Governance Functionality (Days 4-5)
 - [ ] Create `/api/data-requests` endpoint
 - [ ] Create `DataRequestTracker` class with persistence
 - [ ] Add request list table to govern.html

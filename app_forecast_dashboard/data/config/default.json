@@ -1,0 +1,40 @@
+{
+  "evaluation": {
+    "eval_start_week": "2025-07-07",
+    "eval_end_week": "2025-09-22",
+    "selected_horizon_weeks": 2,
+    "include_channels": "ALL",
+    "include_markets": "ALL",
+    "currency": "USD"
+  },
+  "targets": {
+    "target_wape": 0.22,
+    "target_bias_abs": 0.08,
+    "target_cov": 0.55,
+    "target_signal_latency_hours": 24,
+    "target_decision_latency_hours": 24,
+    "target_execution_latency_hours": 72,
+    "target_sla_met_pct": 0.85,
+    "target_leadtime_fit_pct": 0.8
+  },
+  "impact": {
+    "carrying_cost_pct_week": 0.006,
+    "markdown_cost_pct": 0.2,
+    "lost_margin_multiplier": 1.0,
+    "expedite_premium_pct": 0.35,
+    "service_lost_sales_factor": 0.6,
+    "impact_threshold_pct_revenue": 0.03
+  },
+  "segmentation": {
+    "a_rank_max": 3,
+    "b_rank_max": 6,
+    "x_cov_max": 0.3,
+    "y_cov_max": 0.7
+  },
+  "weights": {
+    "performance": 0.4,
+    "financial_impact": 0.3,
+    "speed": 0.2,
+    "capability_fit": 0.1
+  }
+}

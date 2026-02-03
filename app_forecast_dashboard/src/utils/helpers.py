@@ -28,8 +28,11 @@ def to_date(value: Any) -> Optional[date]:
 def ensure_date_column(df: pl.DataFrame, column: str) -> pl.DataFrame:
     if column not in df.columns:
         return df
-    if df[column].dtype == pl.Date:
+    dtype = df[column].dtype
+    if dtype == pl.Date:
         return df
+    if dtype == pl.Datetime:
+        return df.with_columns(pl.col(column).cast(pl.Date).alias(column))
     return df.with_columns(pl.col(column).str.strptime(pl.Date, strict=False).alias(column))
 
 
@@ -46,6 +49,10 @@ def format_pct(value: float, digits: int = 1) -> str:
 
 def format_currency(value: float, digits: int = 0) -> str:
     return f"${value:,.{digits}f}"
+
+
+def format_days(value: float, digits: int = 1) -> str:
+    return f"{value:.{digits}f} days"
 
 
 def unique_sorted(values: Iterable[Any]) -> List[Any]:

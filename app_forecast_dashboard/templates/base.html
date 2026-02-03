@@ -12,6 +12,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <div id="loading-overlay" class="hidden"><div class="spinner"></div></div>
     <nav class="navbar">
       <div class="brand">
         <span class="dot"></span>
@@ -22,11 +23,17 @@
       </div>
       <div class="nav-links">
         <a class="nav-link {{ 'active' if active_page == 'setup' else '' }}" href="{{ url_for('setup') }}">Setup</a>
+        <a class="nav-link {{ 'active' if active_page == 'config' else '' }}" href="{{ url_for('config') }}">Config</a>
         <a class="nav-link {{ 'active' if active_page == 'fit' else '' }}" href="{{ url_for('fit_impact') }}">Fit & Impact</a>
         <a class="nav-link {{ 'active' if active_page == 'speed' else '' }}" href="{{ url_for('speed') }}">Speed</a>
         <a class="nav-link {{ 'active' if active_page == 'transition' else '' }}" href="{{ url_for('transition') }}">Transition</a>
+        <a class="nav-link {{ 'active' if active_page == 'compare' else '' }}" href="{{ url_for('compare') }}">Compare</a>
         <a class="nav-link {{ 'active' if active_page == 'govern' else '' }}" href="{{ url_for('govern') }}">Govern</a>
+        <a class="nav-link {{ 'active' if active_page == 'about' else '' }}" href="{{ url_for('about') }}">About</a>
       </div>
+      {% if active_scenario %}
+      <div class="badge" style="margin-left:16px;">Scenario: {{ active_scenario.name }}</div>
+      {% endif %}
     </nav>
     <main class="page">
       {% block content %}{% endblock %}
@@ -36,9 +43,26 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="{{ url_for('static', filename='js/chart-config.js') }}"></script>
   <script src="{{ url_for('static', filename='js/tooltips.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tables.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/forms.js') }}"></script>
   <script>
     window.configureCharts();
     window.initTooltips();
+    if (window.initSortableTables) {
+      window.initSortableTables();
+    }
+    if (window.initGovernForms) {
+      window.initGovernForms();
+    }
+    const overlay = document.getElementById('loading-overlay');
+    document.querySelectorAll('form').forEach((form) => {
+      form.addEventListener('submit', () => {
+        if (overlay) overlay.classList.remove('hidden');
+      });
+    });
+    window.addEventListener('load', () => {
+      if (overlay) overlay.classList.add('hidden');
+    });
   </script>
   {% block scripts %}{% endblock %}
 </body>

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Scenario Compare</h1>
+    <p class="page-subtitle">Side-by-side KPI comparison across configurations.</p>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="filter">
+    Scenario A
+    <select name="scenario_a">
+      {% for opt in options %}
+        <option value="{{ opt.id }}" {% if scenario_a == opt.id %}selected{% endif %}>{{ opt.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Scenario B
+    <select name="scenario_b">
+      {% for opt in options %}
+        <option value="{{ opt.id }}" {% if scenario_b == opt.id %}selected{% endif %}>{{ opt.label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="button" type="submit">Compare</button>
+</form>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Fit & Impact</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Metric</th><th>{{ label_a }}</th><th>{{ label_b }}</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>WAPE</td><td>{{ summary_a.fit.wape }}</td><td>{{ summary_b.fit.wape }}</td></tr>
+      <tr><td>Bias</td><td>{{ summary_a.fit.bias }}</td><td>{{ summary_b.fit.bias }}</td></tr>
+      <tr><td>Impact Cost</td><td>{{ summary_a.fit.impact_cost }}</td><td>{{ summary_b.fit.impact_cost }}</td></tr>
+      <tr><td>Value Potential</td><td>{{ summary_a.fit.value_potential }}</td><td>{{ summary_b.fit.value_potential }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Speed & S&OE</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Metric</th><th>{{ label_a }}</th><th>{{ label_b }}</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Signal Latency</td><td>{{ summary_a.speed.signal_latency }}</td><td>{{ summary_b.speed.signal_latency }}</td></tr>
+      <tr><td>Decision Latency</td><td>{{ summary_a.speed.decision_latency }}</td><td>{{ summary_b.speed.decision_latency }}</td></tr>
+      <tr><td>Execution Latency</td><td>{{ summary_a.speed.execution_latency }}</td><td>{{ summary_b.speed.execution_latency }}</td></tr>
+      <tr><td>SLA Compliance</td><td>{{ summary_a.speed.sla_compliance }}</td><td>{{ summary_b.speed.sla_compliance }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top: 16px;">
+  <h3>Transition</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Metric</th><th>{{ label_a }}</th><th>{{ label_b }}</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>China Dependence</td><td>{{ summary_a.transition.china_dependence }}</td><td>{{ summary_b.transition.china_dependence }}</td></tr>
+      <tr><td>Lead Time Reduction</td><td>{{ summary_a.transition.lead_time_reduction }}</td><td>{{ summary_b.transition.lead_time_reduction }}</td></tr>
+      <tr><td>Transition Cost</td><td>{{ summary_a.transition.transition_cost }}</td><td>{{ summary_b.transition.transition_cost }}</td></tr>
+      <tr><td>Service Improvement</td><td>{{ summary_a.transition.service_improvement }}</td><td>{{ summary_b.transition.service_improvement }}</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
