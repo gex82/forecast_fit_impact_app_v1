@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Governance & Scenarios</h1>
+    <p class="page-subtitle">RACI, cadence, assumption tracking, and scenario library.</p>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="card">
+    <h3>RACI Overview</h3>
+    <table class="table">
+      <thead>
+        <tr><th>Process</th><th>R</th><th>A</th><th>C</th><th>I</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Forecast Review</td><td>Demand Planner</td><td>Supply Lead</td><td>Finance</td><td>Ops</td></tr>
+        <tr><td>S&OE Exceptions</td><td>Control Tower</td><td>Ops Director</td><td>Logistics</td><td>Sales</td></tr>
+        <tr><td>Transition Steering</td><td>Strategy</td><td>COO</td><td>Procurement</td><td>Finance</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Cadence</h3>
+    <table class="table">
+      <thead>
+        <tr><th>Meeting</th><th>Frequency</th><th>Owner</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Weekly Forecast Sync</td><td>Weekly</td><td>Demand Planning</td></tr>
+        <tr><td>S&OE Review</td><td>Twice Weekly</td><td>Control Tower</td></tr>
+        <tr><td>Executive Business Review</td><td>Monthly</td><td>Leadership</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="content-grid" style="margin-top: 18px;">
+  <div class="card">
+    <h3>Data Request Tracker</h3>
+    <form>
+      <div class="filter">Requester <input type="text" placeholder="Name" /></div>
+      <div class="filter">Request Details <input type="text" placeholder="Data needed" /></div>
+      <div class="filter">Due Date <input type="date" /></div>
+      <button class="button" type="button">Add Request</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Assumption Log</h3>
+    <form>
+      <div class="filter">Assumption <input type="text" placeholder="e.g., Margin uplift 2%" /></div>
+      <div class="filter">Owner <input type="text" placeholder="Owner" /></div>
+      <div class="filter">Review Date <input type="date" /></div>
+      <button class="button" type="button">Save Assumption</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Scenario Library</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Scenario</th><th>Horizon</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Base Case</td><td>13-26 weeks</td><td>Active</td><td><span class="badge">Loaded</span></td></tr>
+      <tr><td>Demand Spike</td><td>1-4 weeks</td><td>Draft</td><td><button class="button secondary" type="button">Load</button></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

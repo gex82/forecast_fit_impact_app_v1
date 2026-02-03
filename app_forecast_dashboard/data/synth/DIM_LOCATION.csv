@@ -1,0 +1,6 @@
+location_id,location_name,location_type,region,country,timezone,is_nearshore
+LOC01,US-East Hub,Market,US-East,US,UTC,True
+LOC02,US-West Hub,Market,US-West,US,UTC,True
+LOC03,CA Hub,Market,CA,CA,UTC,True
+LOC04,EMEA Hub,Market,EMEA,EMEA,UTC,False
+LOC05,APAC Hub,Market,APAC,APAC,UTC,False

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Transition</h1>
+    <p class="page-subtitle">Nearshoring impact, lead time shifts, and service improvement.</p>
+  </div>
+  <div>
+    <a class="button secondary" href="{{ url_for('export_transition') }}">Export CSV</a>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="filter">
+    Cohort
+    <select name="cohort">
+      <option value="">All</option>
+      {% for value in filter_options.cohort %}
+        <option value="{{ value }}" {% if filters.cohort == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Scenario
+    <select name="scenario">
+      <option value="">All</option>
+      {% for value in filter_options.scenario %}
+        <option value="{{ value }}" {% if filters.scenario == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Status
+    <select name="status">
+      <option value="">All</option>
+      {% for value in filter_options.status %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="button" type="submit">Apply</button>
+</form>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>China Dependence</h3>
+    <div class="kpi">{{ metrics.china_dependence }}</div>
+    <div class="kpi-note">Share of SKUs</div>
+  </div>
+  <div class="card">
+    <h3>Lead Time Reduction</h3>
+    <div class="kpi">{{ metrics.lead_time_reduction }}</div>
+    <div class="kpi-note">Days saved</div>
+  </div>
+  <div class="card">
+    <h3>Transition Cost</h3>
+    <div class="kpi">{{ metrics.transition_cost }}</div>
+    <div class="kpi-note">One-time investment</div>
+  </div>
+  <div class="card">
+    <h3>Service Improvement</h3>
+    <div class="kpi">{{ metrics.service_improvement }}</div>
+    <div class="kpi-note">Post vs pre</div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="chart-card">
+    <h3>Lead Time Distribution</h3>
+    <canvas id="chart-leadtime" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Transition Status</h3>
+    <canvas id="chart-status" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Value Potential</h3>
+    <canvas id="chart-value" height="180"></canvas>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data | tojson }};
+  if (chartData.leadtime) {
+    new Chart(document.getElementById('chart-leadtime'), {
+      type: 'bar',
+      data: {
+        labels: chartData.leadtime.labels,
+        datasets: [
+          { label: 'Pre', data: chartData.leadtime.pre, backgroundColor: '#FFB800' },
+          { label: 'Post', data: chartData.leadtime.post, backgroundColor: '#00C2A8' }
+        ]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.status) {
+    new Chart(document.getElementById('chart-status'), {
+      type: 'doughnut',
+      data: {
+        labels: chartData.status.labels,
+        datasets: [{ data: chartData.status.values, backgroundColor: ['#3A86FF', '#FF7A00', '#00C2A8'] }]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.value) {
+    new Chart(document.getElementById('chart-value'), {
+      type: 'bar',
+      data: {
+        labels: chartData.value.labels,
+        datasets: [{ label: 'Value', data: chartData.value.values, backgroundColor: '#A100FF' }]
+      },
+      options: { responsive: true }
+    });
+  }
+</script>
+{% endblock %}

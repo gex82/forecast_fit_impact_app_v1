@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Data Setup</h1>
+    <p class="page-subtitle">Load data tables from CSV or Excel. Validate schemas and enable dashboards.</p>
+  </div>
+  <div>
+    <form method="post" enctype="multipart/form-data" style="display: inline-block;">
+      <input type="file" name="data_file" class="filter" />
+      <button class="button" type="submit">Upload</button>
+    </form>
+    <form method="post" style="display: inline-block; margin-left: 8px;">
+      <input type="hidden" name="load_synth" value="1" />
+      <button class="button secondary" type="submit">Load Synthetic Data</button>
+    </form>
+  </div>
+</div>
+
+{% if upload_error %}
+  <div class="notice" style="border-color: var(--error); background: rgba(255, 51, 102, 0.1);">
+    {{ upload_error }}
+  </div>
+{% endif %}
+{% if upload_success %}
+  <div class="notice">{{ upload_success }}</div>
+{% endif %}
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Loaded Tables</h3>
+  {% if tables_info %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Rows</th>
+          <th>Columns</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for table in tables_info %}
+        <tr>
+          <td>{{ table.name }}</td>
+          <td>{{ table.rows }}</td>
+          <td>{{ table.cols }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="page-subtitle">No data loaded yet.</p>
+  {% endif %}
+</div>
+
+<div class="content-grid" style="margin-top: 18px;">
+  <div class="card">
+    <h3>Missing Required Tables</h3>
+    {% if missing_tables %}
+      <ul>
+        {% for table in missing_tables %}
+          <li>{{ table }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="page-subtitle">All required tables are present.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Schema Issues</h3>
+    {% if schema_issues %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>Missing Columns</th>
+            <th>Type Mismatches</th>
+            <th>Null Violations</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, issues in schema_issues.items() %}
+            {% if issues.missing_columns or issues.type_mismatches or issues.null_violations %}
+            <tr>
+              <td>{{ name }}</td>
+              <td>{{ issues.missing_columns | join(', ') }}</td>
+              <td>{{ issues.type_mismatches | join(', ') }}</td>
+              <td>{{ issues.null_violations | join(', ') }}</td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="page-subtitle">No schema issues detected.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Data Dictionary</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Table</th>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in data_dictionary %}
+      <tr>
+        <td>{{ row.table }}</td>
+        <td><span data-tooltip="{{ row.type }}">{{ row.field }}</span></td>
+        <td>{{ row.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

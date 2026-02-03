@@ -1,0 +1,10 @@
+segment_id,abc_class,xyz_class,description,forecast_method,safety_stock_method,review_frequency
+AX,A,X,AX segment,statistical,service_level,weekly
+AY,A,Y,AY segment,statistical,service_level,weekly
+AZ,A,Z,AZ segment,statistical,service_level,weekly
+BX,B,X,BX segment,statistical,service_level,weekly
+BY,B,Y,BY segment,statistical,service_level,weekly
+BZ,B,Z,BZ segment,statistical,service_level,weekly
+CX,C,X,CX segment,statistical,service_level,weekly
+CY,C,Y,CY segment,statistical,service_level,weekly
+CZ,C,Z,CZ segment,statistical,service_level,weekly

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Speed & S&OE</h1>
+    <p class="page-subtitle">Exception latency, throughput, and SLA performance.</p>
+  </div>
+  <div>
+    <a class="button secondary" href="{{ url_for('export_speed', **filters) }}">Export CSV</a>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="filter">
+    Exception Type
+    <select name="exception_type">
+      <option value="">All</option>
+      {% for value in filter_options.exception_type %}
+        <option value="{{ value }}" {% if filters.exception_type == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Channel
+    <select name="channel">
+      <option value="">All</option>
+      {% for value in filter_options.channel %}
+        <option value="{{ value }}" {% if filters.channel == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Scope
+    <select name="scope">
+      <option value="">All</option>
+      {% for value in filter_options.scope %}
+        <option value="{{ value }}" {% if filters.scope == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="button" type="submit">Apply</button>
+</form>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>Signal Latency</h3>
+    <div class="kpi">{{ metrics.signal_latency }}</div>
+    <div class="kpi-note">Days to exception</div>
+  </div>
+  <div class="card">
+    <h3>Decision Latency</h3>
+    <div class="kpi">{{ metrics.decision_latency }}</div>
+    <div class="kpi-note">Days to decision</div>
+  </div>
+  <div class="card">
+    <h3>Execution Latency</h3>
+    <div class="kpi">{{ metrics.execution_latency }}</div>
+    <div class="kpi-note">Days to resolve</div>
+  </div>
+  <div class="card">
+    <h3>SLA Compliance</h3>
+    <div class="kpi">{{ metrics.sla_compliance }}</div>
+    <div class="kpi-note">Resolved within SLA</div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="chart-card">
+    <h3>Latency Funnel</h3>
+    <canvas id="chart-latency" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Exception Volume</h3>
+    <canvas id="chart-exceptions" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Action ROI</h3>
+    <canvas id="chart-roi" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>CoV vs WAPE</h3>
+    <canvas id="chart-cov" height="180"></canvas>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Exception Queue</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>SKU</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Owner</th>
+        <th>Resolution Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in queue_rows %}
+      <tr>
+        <td>{{ row.created_date }}</td>
+        <td>{{ row.sku_id }}</td>
+        <td>{{ row.exception_type }}</td>
+        <td>{{ row.status }}</td>
+        <td>{{ row.owner }}</td>
+        <td>{{ row.resolution_days }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data | tojson }};
+  if (chartData.latency) {
+    new Chart(document.getElementById('chart-latency'), {
+      type: 'bar',
+      data: {
+        labels: chartData.latency.labels,
+        datasets: [{
+          label: 'Days',
+          data: chartData.latency.values,
+          backgroundColor: ['#3A86FF', '#00C2A8', '#FF7A00']
+        }]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.exceptions) {
+    new Chart(document.getElementById('chart-exceptions'), {
+      type: 'line',
+      data: {
+        labels: chartData.exceptions.labels,
+        datasets: [{
+          label: 'Exceptions',
+          data: chartData.exceptions.values,
+          borderColor: '#FFB800',
+          backgroundColor: 'rgba(255,184,0,0.2)',
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.roi) {
+    new Chart(document.getElementById('chart-roi'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'ROI',
+          data: chartData.roi.values,
+          backgroundColor: '#A100FF'
+        }]
+      },
+      options: { responsive: true, scales: { x: { title: { display: true, text: 'Days to Resolve' } }, y: { title: { display: true, text: 'Impact Value' } } } }
+    });
+  }
+  if (chartData.cov) {
+    new Chart(document.getElementById('chart-cov'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'SKU',
+          data: chartData.cov.values,
+          backgroundColor: '#00C2A8'
+        }]
+      },
+      options: { responsive: true, scales: { x: { title: { display: true, text: 'CoV' } }, y: { title: { display: true, text: 'WAPE' } } } }
+    });
+  }
+</script>
+{% endblock %}

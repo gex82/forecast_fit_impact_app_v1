@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Forecast Fit & Impact</h1>
+    <p class="page-subtitle">Accuracy, bias, and financial exposure across segments and horizons.</p>
+  </div>
+  <div>
+    <a class="button secondary" href="{{ url_for('export_fit_impact', **filters) }}">Export CSV</a>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="filter">
+    Segment
+    <select name="segment">
+      <option value="">All</option>
+      {% for value in filter_options.segment %}
+        <option value="{{ value }}" {% if filters.segment == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Category
+    <select name="category">
+      <option value="">All</option>
+      {% for value in filter_options.category %}
+        <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Region
+    <select name="region">
+      <option value="">All</option>
+      {% for value in filter_options.region %}
+        <option value="{{ value }}" {% if filters.region == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter">
+    Horizon
+    <select name="horizon">
+      <option value="">All</option>
+      {% for value in filter_options.horizon %}
+        <option value="{{ value }}" {% if filters.horizon == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="button" type="submit">Apply</button>
+</form>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>WAPE</h3>
+    <div class="kpi">{{ metrics.wape }}</div>
+    <div class="kpi-note">Weighted absolute % error</div>
+  </div>
+  <div class="card">
+    <h3>Bias</h3>
+    <div class="kpi">{{ metrics.bias }}</div>
+    <div class="kpi-note">Positive = over-forecast</div>
+  </div>
+  <div class="card">
+    <h3>Impact Cost</h3>
+    <div class="kpi">{{ metrics.impact_cost }}</div>
+    <div class="kpi-note">Over + under forecast</div>
+  </div>
+  <div class="card">
+    <h3>Value Potential</h3>
+    <div class="kpi">{{ metrics.value_potential }}</div>
+    <div class="kpi-note">Opportunity vs target</div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="chart-card">
+    <h3>Actual vs Forecast</h3>
+    <canvas id="chart-actual-forecast" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Error by Category</h3>
+    <canvas id="chart-error-category" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>Impact Cost by Category</h3>
+    <canvas id="chart-impact-category" height="180"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3>FVA Contribution</h3>
+    <canvas id="chart-fva" height="180"></canvas>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 18px;">
+  <h3>Top SKU/Region Exposure</h3>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>Region</th>
+        <th>Actual Qty</th>
+        <th>Forecast Qty</th>
+        <th>Abs Error</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in top_rows %}
+      <tr>
+        <td>{{ row.sku_id }}</td>
+        <td>{{ row.region if row.region is defined else row.location_id }}</td>
+        <td>{{ row.actual_qty }}</td>
+        <td>{{ row.forecast_qty }}</td>
+        <td>{{ row.abs_error_qty }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data | tojson }};
+  if (chartData.actual_forecast) {
+    new Chart(document.getElementById('chart-actual-forecast'), {
+      type: 'line',
+      data: {
+        labels: chartData.actual_forecast.labels,
+        datasets: [
+          {
+            label: 'Actual',
+            data: chartData.actual_forecast.actual,
+            borderColor: '#00C2A8',
+            backgroundColor: 'rgba(0,194,168,0.2)',
+            tension: 0.3,
+          },
+          {
+            label: 'Forecast',
+            data: chartData.actual_forecast.forecast,
+            borderColor: '#A100FF',
+            backgroundColor: 'rgba(161,0,255,0.2)',
+            tension: 0.3,
+          }
+        ]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.error_category) {
+    new Chart(document.getElementById('chart-error-category'), {
+      type: 'bar',
+      data: {
+        labels: chartData.error_category.labels,
+        datasets: [{
+          label: 'WAPE',
+          data: chartData.error_category.values,
+          backgroundColor: '#FFB800'
+        }]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.impact_category) {
+    new Chart(document.getElementById('chart-impact-category'), {
+      type: 'bar',
+      data: {
+        labels: chartData.impact_category.labels,
+        datasets: [{
+          label: 'Cost',
+          data: chartData.impact_category.values,
+          backgroundColor: '#FF7A00'
+        }]
+      },
+      options: { responsive: true }
+    });
+  }
+  if (chartData.fva) {
+    new Chart(document.getElementById('chart-fva'), {
+      type: 'bar',
+      data: {
+        labels: chartData.fva.labels,
+        datasets: [{
+          label: 'FVA',
+          data: chartData.fva.values,
+          backgroundColor: '#3A86FF'
+        }]
+      },
+      options: { responsive: true }
+    });
+  }
+</script>
+{% endblock %}
